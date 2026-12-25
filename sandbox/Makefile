@@ -46,6 +46,7 @@ install: all
 test:
 	@$(PYTHON) test_sandbox.py -v
 	@$(PYTHON) tests/test_o_path.py -v
+	sh ./tests/test_seunshare_var_tmp.sh
 
 clean:
 	-rm -f seunshare *.o *~
