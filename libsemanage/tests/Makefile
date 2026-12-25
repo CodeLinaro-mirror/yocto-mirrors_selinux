@@ -36,6 +36,7 @@ clean distclean:
 	rm -f test-genhomedircon-minuid
 	rm -f test-ro-store-records
 	rm -f test-ro-store-commit-num
+	rm -f test-check-ext-changes
 	rm -f test-port-legacy-range
 	rm -f test-setfiles-link
 	rm -f test-hll-filter
@@ -58,6 +59,7 @@ test: all test-genhomedircon-parent test-ro-store-policydb test-read-lock-releas
 	./test-genhomedircon-minuid
 	./test-ro-store-records
 	./test-ro-store-commit-num
+	./test-check-ext-changes
 	./test-port-legacy-range
 	./test-setfiles-link
 	./test-hll-filter
@@ -78,6 +80,10 @@ PARENT_WRAPS = semanage_findval sepol_context_check getpwent setpwent endpwent f
 COMMA := ,
 test-genhomedircon-parent: regression/test_genhomedircon_parent.c ../src/genhomedircon.c ../src/path_subs.c ../src/libsemanage.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -ffunction-sections -fdata-sections $(LDFLAGS) -Wl,--gc-sections -o $@ $< ../src/path_subs.c ../src/libsemanage.a $(addprefix -Wl$(COMMA)--wrap=,$(PARENT_WRAPS)) $(LDLIBS)
+
+test: test-check-ext-changes
+test-check-ext-changes: regression/test_check_ext_changes.c ../src/libsemanage.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 test-ro-store-policydb: regression/test_ro_store_policydb.c ../src/libsemanage.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
