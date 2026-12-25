@@ -39,6 +39,7 @@ clean distclean:
 	rm -f test-verify-linked
 	rm -f test-ro-store-commit-num
 	rm -f test-check-ext-changes
+	rm -f test-failed-install
 	rm -f test-port-legacy-range
 	rm -f test-setfiles-link
 	rm -f test-refresh-cil-checksum
@@ -62,6 +63,7 @@ test: all test-genhomedircon-parent test-ro-store-policydb test-read-lock-releas
 	./test-genhomedircon-user-home
 	./test-genhomedircon-default-root
 	./test-pending-user
+	./test-failed-install
 	./test-ro-store-unreadable
 	./test-ro-store-cil-cache
 	./test-genhomedircon-minuid
@@ -90,6 +92,10 @@ test-read-lock-release: regression/test_read_lock_release.c ../src/libsemanage.a
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 test-pending-user: regression/test_pending_user.c ../src/libsemanage.a
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+test: test-failed-install
+test-failed-install: regression/test_failed_install.c ../src/libsemanage.a
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 PARENT_WRAPS = semanage_findval sepol_context_check getpwent setpwent endpwent fopen stat semanage_fcontext_iterate asprintf
