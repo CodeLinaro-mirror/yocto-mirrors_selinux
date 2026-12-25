@@ -36,6 +36,7 @@ clean distclean:
 	rm -f test-ro-store-records
 	rm -f test-ro-store-commit-num
 	rm -f test-port-legacy-range
+	rm -f test-setfiles-link
 	rm -f test-hll-filter
 
 test: all test-genhomedircon-parent test-ro-store-policydb test-read-lock-release test-install-stale-disabled test-ro-store-clear test-genhomedircon-user-home test-genhomedircon-default-root test-pending-user
@@ -56,6 +57,7 @@ test: all test-genhomedircon-parent test-ro-store-policydb test-read-lock-releas
 	./test-ro-store-records
 	./test-ro-store-commit-num
 	./test-port-legacy-range
+	./test-setfiles-link
 	./test-hll-filter
 
 test-config-empty: regression/test_config_empty.c ../src/libsemanage.a
@@ -119,6 +121,10 @@ test-python-module-buffer:
 
 test: test-port-legacy-range
 test-port-legacy-range: regression/test_port_legacy_range.c ../src/libsemanage.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+test: test-setfiles-link
+test-setfiles-link: regression/test_setfiles_link.c ../src/libsemanage.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 test: test-hll-filter
