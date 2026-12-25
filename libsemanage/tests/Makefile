@@ -32,6 +32,7 @@ clean distclean:
 	rm -f test-genhomedircon-default-root
 	rm -f test-pending-user
 	rm -f test-ro-store-unreadable
+	rm -f test-ro-store-records
 
 test: all test-genhomedircon-parent test-ro-store-policydb test-read-lock-release test-install-stale-disabled test-ro-store-clear test-genhomedircon-user-home test-genhomedircon-default-root test-pending-user
 	./$(EXECUTABLE)
@@ -47,6 +48,7 @@ test: all test-genhomedircon-parent test-ro-store-policydb test-read-lock-releas
 	./test-genhomedircon-default-root
 	./test-pending-user
 	./test-ro-store-unreadable
+	./test-ro-store-records
 
 test-config-empty: regression/test_config_empty.c ../src/libsemanage.a
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ -Wl,--wrap=strdup $(LDLIBS)
@@ -72,6 +74,10 @@ test-install-stale-disabled: regression/test_install_stale_disabled.c ../src/lib
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 test-ro-store-clear: regression/test_ro_store_clear.c ../src/libsemanage.a
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+test: test-ro-store-records
+test-ro-store-records: regression/test_ro_store_records.c ../src/libsemanage.a
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 test: test-ro-store-unreadable
