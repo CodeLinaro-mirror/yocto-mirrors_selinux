@@ -34,6 +34,7 @@ clean distclean:
 	rm -f test-ro-store-unreadable
 	rm -f test-ro-store-cil-cache
 	rm -f test-ro-store-records
+	rm -f test-ro-store-commit-num
 	rm -f test-port-legacy-range
 	rm -f test-hll-filter
 
@@ -53,6 +54,7 @@ test: all test-genhomedircon-parent test-ro-store-policydb test-read-lock-releas
 	./test-ro-store-unreadable
 	./test-ro-store-cil-cache
 	./test-ro-store-records
+	./test-ro-store-commit-num
 	./test-port-legacy-range
 	./test-hll-filter
 
@@ -84,6 +86,10 @@ test-ro-store-clear: regression/test_ro_store_clear.c ../src/libsemanage.a
 
 test: test-ro-store-cil-cache
 test-ro-store-cil-cache: regression/test_ro_store_cil_cache.c ../src/libsemanage.a
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+test: test-ro-store-commit-num
+test-ro-store-commit-num: regression/test_ro_store_commit_num.c ../src/libsemanage.a
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 test: test-ro-store-records

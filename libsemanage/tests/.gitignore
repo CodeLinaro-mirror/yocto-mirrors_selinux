@@ -14,5 +14,6 @@ test-read-lock-release
 test-genhomedircon-user-home
 test-genhomedircon-default-root
 /test-pending-user
+/test-ro-store-commit-num
 /test-port-legacy-range
 /test-hll-filter
