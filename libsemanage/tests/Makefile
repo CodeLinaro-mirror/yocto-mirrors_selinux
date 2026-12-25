@@ -50,6 +50,7 @@ clean distclean:
 	rm -f test-genhomedircon-ignoredirs
 	rm -f test-check-ext-changes
 	rm -f test-activedb-flush
+	rm -f test-genhomedircon-login-defs
 	rm -f test-failed-install
 	rm -f test-port-legacy-range
 	rm -f test-setfiles-link
@@ -93,6 +94,7 @@ test: all test-genhomedircon-parent test-ro-store-policydb test-read-lock-releas
 	./test-genhomedircon-ignoredirs
 	./test-check-ext-changes
 	./test-activedb-flush
+	./test-genhomedircon-login-defs
 	./test-active-modules-error
 	./test-commit-last-module
 	./test-port-legacy-range
@@ -133,19 +135,19 @@ test-genhomedircon-libuser: regression/test_genhomedircon_libuser.c ../src/genho
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE $(LDFLAGS) -o $@ $< ../src/libsemanage.a -Wl,--wrap=fopen -Wl,--wrap=stat $(LDLIBS)
 
 test: test-genhomedircon-slashes
-SLASHES_WRAPS = semanage_findval sepol_context_check getpwent setpwent endpwent getpwnam_r fopen stat semanage_fcontext_iterate
+SLASHES_WRAPS = semanage_findval semanage_findval_last sepol_context_check getpwent setpwent endpwent getpwnam_r fopen stat semanage_fcontext_iterate
 test-genhomedircon-slashes: regression/test_genhomedircon_slashes.c ../src/genhomedircon.c ../src/path_subs.c ../src/libsemanage.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -ffunction-sections -fdata-sections $(LDFLAGS) -Wl,--gc-sections -o $@ $< ../src/path_subs.c ../src/libsemanage.a $(addprefix -Wl$(COMMA)--wrap=,$(SLASHES_WRAPS)) $(LDLIBS)
 test-failed-install: regression/test_failed_install.c ../src/libsemanage.a
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-PARENT_WRAPS = semanage_findval sepol_context_check getpwent setpwent endpwent fopen stat semanage_fcontext_iterate asprintf
+PARENT_WRAPS = semanage_findval semanage_findval_last sepol_context_check getpwent setpwent endpwent fopen stat semanage_fcontext_iterate asprintf
 COMMA := ,
 test-genhomedircon-parent: regression/test_genhomedircon_parent.c ../src/genhomedircon.c ../src/path_subs.c ../src/libsemanage.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -ffunction-sections -fdata-sections $(LDFLAGS) -Wl,--gc-sections -o $@ $< ../src/path_subs.c ../src/libsemanage.a $(addprefix -Wl$(COMMA)--wrap=,$(PARENT_WRAPS)) $(LDLIBS)
 
 test: test-genhomedircon-shells
-SHELLS_WRAPS = semanage_findval getpwent setpwent endpwent fopen stat semanage_fcontext_iterate
+SHELLS_WRAPS = semanage_findval semanage_findval_last getpwent setpwent endpwent fopen stat semanage_fcontext_iterate
 test-genhomedircon-shells: regression/test_genhomedircon_shells.c ../src/genhomedircon.c ../src/libsemanage.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -ffunction-sections -fdata-sections $(LDFLAGS) -Wl,--gc-sections -o $@ $< ../src/libsemanage.a $(addprefix -Wl$(COMMA)--wrap=,$(SHELLS_WRAPS)) $(LDLIBS)
 
@@ -168,6 +170,11 @@ test-genhomedircon-ignoredirs: regression/test_genhomedircon_ignoredirs.c ../src
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE $(LDFLAGS) -o $@ $< ../src/libsemanage.a $(LDLIBS)
 test-activedb-flush: regression/test_activedb_flush.c ../src/libsemanage.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+test: test-genhomedircon-login-defs
+LOGIN_DEFS_WRAPS = getpwent setpwent endpwent fopen stat semanage_fcontext_iterate
+test-genhomedircon-login-defs: regression/test_genhomedircon_login_defs.c ../src/genhomedircon.c ../src/libsemanage.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< ../src/libsemanage.a $(addprefix -Wl$(COMMA)--wrap=,$(LOGIN_DEFS_WRAPS)) $(LDLIBS)
 
 test-ro-store-policydb: regression/test_ro_store_policydb.c ../src/libsemanage.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
@@ -201,7 +208,7 @@ test-stale-linked: regression/test_stale_linked.c ../src/libsemanage.a
 test-genhomedircon-user-home: regression/test_genhomedircon_user_home.c ../src/genhomedircon.c ../src/libsemanage.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -ffunction-sections -fdata-sections $(LDFLAGS) -Wl,--gc-sections -o $@ $< ../src/libsemanage.a -Wl,--wrap=getpwnam_r,--wrap=semanage_fcontext_iterate $(LDLIBS)
 
-DEFAULT_ROOT_WRAPS = semanage_findval sepol_context_check stat asprintf
+DEFAULT_ROOT_WRAPS = semanage_findval semanage_findval_last sepol_context_check stat asprintf
 test-genhomedircon-default-root: regression/test_genhomedircon_default_root.c ../src/genhomedircon.c ../src/path_subs.c ../src/libsemanage.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D_GNU_SOURCE -ffunction-sections -fdata-sections $(LDFLAGS) -Wl,--gc-sections -o $@ $< ../src/path_subs.c ../src/libsemanage.a $(addprefix -Wl$(COMMA)--wrap=,$(DEFAULT_ROOT_WRAPS)) $(LDLIBS)
 
