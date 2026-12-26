@@ -87,6 +87,7 @@ test: test-restorecon-digest test-restorecon-errors test-restorecon-errno test-r
 	./test-matchpathcon-verify
 	./test-matchpathcon-realpath
 	./test-restorecon-mounts
+	./test-avcstat
 	./test-class-cache-flush
 	./test-avc-open-setenforce
 	./test-context-check-failure
@@ -165,6 +166,7 @@ clean:
 	rm -f test-matchpathcon-verify
 	rm -f test-matchpathcon-realpath
 	rm -f test-restorecon-mounts
+	rm -f test-avcstat
 	rm -f test-class-cache-flush
 
 test-restorecon-exclude: test_restorecon_exclude.c ../src/libselinux.a
@@ -412,6 +414,11 @@ MOUNTS_WRAPS = getfilecon_raw lgetfilecon_raw is_selinux_enabled fopen fopen64
 test: test-restorecon-mounts
 test-restorecon-mounts: test_restorecon_mounts.c ../src/libselinux.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(addprefix -Wl$(COMMA)--wrap=,$(MOUNTS_WRAPS)) $(PCRE_LDLIBS) -ldl -pthread
+
+# avcstat.c is compiled as a part of test_avcstat.c
+test: test-avcstat
+test-avcstat: test_avcstat.c ../utils/avcstat.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $<
 
 test: test-matchpathcon-verify
 test-matchpathcon-verify: test_matchpathcon_verify.c ../utils/matchpathcon.c ../src/libselinux.a
