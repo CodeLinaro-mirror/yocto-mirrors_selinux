@@ -52,3 +52,4 @@ test-genhomedircon-default-root
 /test-genhomedircon-shell
 test-active-modules-error
 test-commit-last-module
+test-parse-optional-str
