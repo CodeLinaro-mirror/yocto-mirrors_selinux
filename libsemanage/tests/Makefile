@@ -30,6 +30,7 @@ clean distclean:
 	rm -f test-ro-store-self
 	rm -f test-active-modules-error
 	rm -f test-commit-last-module
+	rm -f test-parse-optional-str
 	rm -f test-read-lock-release
 	rm -f test-install-stale-disabled
 	rm -f test-ro-store-clear
@@ -110,6 +111,7 @@ test: all test-genhomedircon-parent test-ro-store-policydb test-read-lock-releas
 	./test-record-read-error
 	./test-active-modules-error
 	./test-commit-last-module
+	./test-parse-optional-str
 	./test-port-legacy-range
 	./test-setfiles-link
 	./test-refresh-cil-checksum
@@ -254,6 +256,10 @@ test-python-module-strings:
 
 test-python-compare:
 	$(PYTHON) regression/test_compare.py
+
+test: test-parse-optional-str
+test-parse-optional-str: regression/test_parse_optional_str.c ../src/libsemanage.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 test: test-commit-last-module
 test-commit-last-module: regression/test_commit_last_module.c ../src/libsemanage.a
