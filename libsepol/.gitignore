@@ -16,4 +16,5 @@ tests/regression/test_load_policy_error
 tests/regression/test_policydb_destroy_twice
 tests/regression/test_cil_deny_tail
 tests/regression/test_cil_typeattr_oom
+tests/regression/test_policydb_init_oom
 tests/regression/test_xen_ocontext
