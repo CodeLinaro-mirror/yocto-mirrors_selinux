@@ -90,6 +90,7 @@
 #include "test-cil-tunableif.h"
 #include "test-cil-userlevel-range.h"
 #include "test-cil-template.h"
+#include "test-cil-context.h"
 
 #include <CUnit/Basic.h>
 #include <CUnit/Console.h>
@@ -204,6 +205,7 @@ static bool do_tests(int interactive, int verbose)
 	DECLARE_SUITE(cil_tunableif);
 	DECLARE_SUITE(cil_userlevel_range);
 	DECLARE_SUITE(cil_template);
+	DECLARE_SUITE(cil_context);
 
 	if (verbose)
 		CU_basic_set_mode(CU_BRM_VERBOSE);
