@@ -88,6 +88,7 @@ test: test-restorecon-digest test-restorecon-errors test-restorecon-errno test-r
 	./test-matchpathcon-realpath
 	./test-restorecon-mounts
 	./test-avcstat
+	./test-setrans-cache
 	./test-class-cache-flush
 	./test-avc-open-setenforce
 	./test-context-check-failure
@@ -167,6 +168,7 @@ clean:
 	rm -f test-matchpathcon-realpath
 	rm -f test-restorecon-mounts
 	rm -f test-avcstat
+	rm -f test-setrans-cache
 	rm -f test-class-cache-flush
 
 test-restorecon-exclude: test_restorecon_exclude.c ../src/libselinux.a
@@ -419,6 +421,10 @@ test-restorecon-mounts: test_restorecon_mounts.c ../src/libselinux.a
 test: test-avcstat
 test-avcstat: test_avcstat.c ../utils/avcstat.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $<
+
+test: test-setrans-cache
+test-setrans-cache: test_setrans_cache.c ../src/libselinux.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ -Wl,--wrap=access,--wrap=connect,--wrap=clock_gettime $(PCRE_LDLIBS) -ldl -pthread
 
 test: test-matchpathcon-verify
 test-matchpathcon-verify: test_matchpathcon_verify.c ../utils/matchpathcon.c ../src/libselinux.a

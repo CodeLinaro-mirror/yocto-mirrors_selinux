@@ -72,3 +72,4 @@ test-restorecon-digest
 /test-matchpathcon-realpath
 /test-restorecon-mounts
 /test-avcstat
+/test-setrans-cache
