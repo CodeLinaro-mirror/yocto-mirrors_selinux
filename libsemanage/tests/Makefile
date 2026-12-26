@@ -28,6 +28,7 @@ clean distclean:
 	rm -rf $(OBJECTS) $(POLICIES) $(EXECUTABLE) test-config-empty
 	rm -f test-genhomedircon-parent test-ro-store-policydb
 	rm -f test-ro-store-self
+	rm -f test-active-modules-error
 	rm -f test-read-lock-release
 	rm -f test-install-stale-disabled
 	rm -f test-ro-store-clear
@@ -106,6 +107,7 @@ test: all test-genhomedircon-parent test-ro-store-policydb test-read-lock-releas
 	./test-activedb-flush
 	./test-genhomedircon-login-defs
 	./test-record-read-error
+	./test-active-modules-error
 	./test-port-legacy-range
 	./test-setfiles-link
 	./test-refresh-cil-checksum
@@ -247,6 +249,11 @@ test-python-module-buffer:
 
 test-python-module-strings:
 	$(PYTHON) regression/test_module_strings.py
+
+ALLOC_WRAPS = malloc calloc realloc strdup
+test: test-active-modules-error
+test-active-modules-error: regression/test_active_modules_error.c ../src/libsemanage.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(addprefix -Wl$(COMMA)--wrap=,$(ALLOC_WRAPS)) $(LDLIBS)
 
 test: test-record-read-error
 test-record-read-error: regression/test_record_read_error.c ../src/libsemanage.a

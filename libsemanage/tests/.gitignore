@@ -50,3 +50,4 @@ test-genhomedircon-default-root
 /test-genhomedircon-fcontext-pcre
 /test-genhomedircon-mapped-homes
 /test-genhomedircon-shell
+test-active-modules-error
