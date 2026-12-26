@@ -34,3 +34,4 @@ test-genhomedircon-default-root
 /test-copy-file-tmp
 /test-hll-filter
 test-active-modules-error
+test-commit-last-module
