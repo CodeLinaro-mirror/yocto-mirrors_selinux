@@ -11,3 +11,4 @@ libsepol-tests
 /regression/test_neverallowxperm_cond
 /regression/test_load_policy_error
 /regression/test_policydb_destroy_twice
+/regression/test_xen_ocontext
