@@ -89,6 +89,7 @@ test: test-restorecon-digest test-restorecon-errors test-restorecon-errno test-r
 	./test-restorecon-mounts
 	./test-avcstat
 	./test-setrans-cache
+	./test-restorecon-syslog
 	./test-class-cache-flush
 	./test-avc-open-setenforce
 	./test-context-check-failure
@@ -169,6 +170,7 @@ clean:
 	rm -f test-restorecon-mounts
 	rm -f test-avcstat
 	rm -f test-setrans-cache
+	rm -f test-restorecon-syslog
 	rm -f test-class-cache-flush
 
 test-restorecon-exclude: test_restorecon_exclude.c ../src/libselinux.a
@@ -425,6 +427,11 @@ test-avcstat: test_avcstat.c ../utils/avcstat.c
 test: test-setrans-cache
 test-setrans-cache: test_setrans_cache.c ../src/libselinux.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ -Wl,--wrap=access,--wrap=connect,--wrap=clock_gettime $(PCRE_LDLIBS) -ldl -pthread
+
+SYSLOG_WRAPS = $(ERROR_WRAPS) syslog __syslog_chk __vsyslog_chk __syslogieee128 __syslog_chkieee128 __vsyslog_chkieee128
+test: test-restorecon-syslog
+test-restorecon-syslog: test_restorecon_syslog.c ../src/libselinux.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(addprefix -Wl$(COMMA)--wrap=,$(SYSLOG_WRAPS)) $(PCRE_LDLIBS) -ldl -pthread
 
 test: test-matchpathcon-verify
 test-matchpathcon-verify: test_matchpathcon_verify.c ../utils/matchpathcon.c ../src/libselinux.a
