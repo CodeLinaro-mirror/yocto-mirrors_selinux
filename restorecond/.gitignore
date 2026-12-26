@@ -7,3 +7,4 @@ tests/test_linked_home
 tests/test_watch_openat2
 tests/test_restore_refresh
 tests/test_config_replace
+tests/test_user_fallback
