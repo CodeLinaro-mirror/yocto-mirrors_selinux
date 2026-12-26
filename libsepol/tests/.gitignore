@@ -8,3 +8,4 @@ libsepol-tests
 /regression/test_netifcon_order
 /regression/test_cil_hashtab_failure
 /regression/test_cil_rangetransition
+/regression/test_neverallowxperm_cond

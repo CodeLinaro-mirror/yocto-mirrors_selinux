@@ -60,6 +60,7 @@ clean:
 	rm -f $(objs) $(EXE) regression/test_conditional_count
 	rm -f regression/test_conditional_order
 	rm -f regression/test_typebounds_depth
+	rm -f regression/test_neverallowxperm_cond
 	rm -f regression/test_cil_context_cats
 	rm -f regression/test_cil_empty_allowx
 	rm -f regression/test_cil_permissionx_range
@@ -85,6 +86,13 @@ regression/test_conditional_count: regression/test_conditional_count.c $(LIBSEPO
 
 test-conditional-count: regression/test_conditional_count
 	./regression/test_conditional_count
+
+regression/test_neverallowxperm_cond: regression/test_neverallowxperm_cond.c $(LIBSEPOL)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(LIBSEPOL)
+
+test: test-neverallowxperm-cond
+test-neverallowxperm-cond: regression/test_neverallowxperm_cond
+	./regression/test_neverallowxperm_cond
 
 regression/test_typebounds_depth: regression/test_typebounds_depth.c $(LIBSEPOL)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(LIBSEPOL)
@@ -142,4 +150,4 @@ ifeq (,$(findstring -flto,$(CFLAGS) $(LDFLAGS)))
 test: test-cil-hashtab-failure
 endif
 
-.PHONY: all policies clean test test-conditional-count test-typebounds-depth test-conditional-order test-cil-context-cats test-cil-empty-allowx test-cil-permissionx-range test-netifcon-order test-cil-hashtab-failure test-cil-rangetransition
+.PHONY: all policies clean test test-conditional-count test-typebounds-depth test-neverallowxperm-cond test-conditional-order test-cil-context-cats test-cil-empty-allowx test-cil-permissionx-range test-netifcon-order test-cil-hashtab-failure test-cil-rangetransition
