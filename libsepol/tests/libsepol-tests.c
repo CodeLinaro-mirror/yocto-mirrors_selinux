@@ -86,6 +86,7 @@
 #include "test-cil-cats.h"
 #include "test-cil-validatetrans.h"
 #include "test-cil-constraint-names.h"
+#include "test-cil-filecon-any.h"
 
 #include <CUnit/Basic.h>
 #include <CUnit/Console.h>
@@ -196,6 +197,7 @@ static bool do_tests(int interactive, int verbose)
 	DECLARE_SUITE(cil_cats);
 	DECLARE_SUITE(cil_validatetrans);
 	DECLARE_SUITE(cil_constraint_names);
+	DECLARE_SUITE(cil_filecon_any);
 
 	if (verbose)
 		CU_basic_set_mode(CU_BRM_VERBOSE);
