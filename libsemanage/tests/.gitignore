@@ -23,4 +23,5 @@ test-genhomedircon-default-root
 /test-genhomedircon-group
 /test-install-file-ext
 /test-genhomedircon-null-user
+/test-genhomedircon-member-name
 /test-hll-filter
