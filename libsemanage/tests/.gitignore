@@ -53,3 +53,4 @@ test-genhomedircon-default-root
 test-active-modules-error
 test-commit-last-module
 test-parse-optional-str
+test-parse-fetch-int
