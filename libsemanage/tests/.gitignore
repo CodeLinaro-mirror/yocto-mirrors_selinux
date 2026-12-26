@@ -54,3 +54,4 @@ test-active-modules-error
 test-commit-last-module
 test-parse-optional-str
 test-parse-fetch-int
+test-split-args-oom
