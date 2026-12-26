@@ -51,6 +51,7 @@ clean distclean:
 	rm -f test-genhomedircon-null-user
 	rm -f test-genhomedircon-member-name
 	rm -f test-genhomedircon-context
+	rm -f test-copy-file-tmp
 	rm -f test-hll-filter
 
 test: all test-genhomedircon-parent test-ro-store-policydb test-read-lock-release test-install-stale-disabled test-ro-store-clear test-genhomedircon-user-home test-genhomedircon-default-root test-pending-user test-genhomedircon-minuid
@@ -86,6 +87,7 @@ test: all test-genhomedircon-parent test-ro-store-policydb test-read-lock-releas
 	./test-genhomedircon-null-user
 	./test-genhomedircon-member-name
 	./test-genhomedircon-context
+	./test-copy-file-tmp
 	./test-hll-filter
 
 test-config-empty: regression/test_config_empty.c ../src/libsemanage.a
@@ -210,6 +212,10 @@ test: test-genhomedircon-context
 CONTEXT_WRAPS = sepol_context_check sepol_policydb_mls_enabled
 test-genhomedircon-context: regression/test_genhomedircon_context.c ../src/genhomedircon.c ../src/libsemanage.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< ../src/libsemanage.a $(addprefix -Wl$(COMMA)--wrap=,$(CONTEXT_WRAPS)) $(LDLIBS)
+
+test: test-copy-file-tmp
+test-copy-file-tmp: regression/test_copy_file_tmp.c ../src/libsemanage.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 test: test-refresh-cil-checksum
 test-refresh-cil-checksum: regression/test_refresh_cil_checksum.c ../src/libsemanage.a

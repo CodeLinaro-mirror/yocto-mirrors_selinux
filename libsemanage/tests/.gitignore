@@ -31,4 +31,5 @@ test-genhomedircon-default-root
 /test-genhomedircon-null-user
 /test-genhomedircon-member-name
 /test-genhomedircon-context
+/test-copy-file-tmp
 /test-hll-filter
