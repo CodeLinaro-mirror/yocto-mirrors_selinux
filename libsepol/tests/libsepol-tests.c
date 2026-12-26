@@ -98,6 +98,7 @@
 #include "test-link-packages-empty.h"
 #include "test-booleans.h"
 #include "test-cil-write-ast-classorder.h"
+#include "test-cil-write-ast-blockinherit.h"
 
 #include <CUnit/Basic.h>
 #include <CUnit/Console.h>
@@ -220,6 +221,7 @@ static bool do_tests(int interactive, int verbose)
 	DECLARE_SUITE(link_packages_empty);
 	DECLARE_SUITE(booleans);
 	DECLARE_SUITE(cil_write_ast_classorder);
+	DECLARE_SUITE(cil_write_ast_blockinherit);
 
 	if (verbose)
 		CU_basic_set_mode(CU_BRM_VERBOSE);
