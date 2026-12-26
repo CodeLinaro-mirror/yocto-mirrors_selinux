@@ -70,3 +70,4 @@ test-restorecon-digest
 /test-matchpathcon-verify
 /test-class-cache-flush
 /test-matchpathcon-realpath
+/test-restorecon-mounts

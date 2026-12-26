@@ -86,6 +86,7 @@ test: test-restorecon-digest test-restorecon-errors test-restorecon-errno test-r
 	./test-validate-lifetime
 	./test-matchpathcon-verify
 	./test-matchpathcon-realpath
+	./test-restorecon-mounts
 	./test-class-cache-flush
 	./test-avc-open-setenforce
 	./test-context-check-failure
@@ -163,6 +164,7 @@ clean:
 	rm -f test-validate-lifetime
 	rm -f test-matchpathcon-verify
 	rm -f test-matchpathcon-realpath
+	rm -f test-restorecon-mounts
 	rm -f test-class-cache-flush
 
 test-restorecon-exclude: test_restorecon_exclude.c ../src/libselinux.a
@@ -405,6 +407,11 @@ test-class-cache-flush: test_class_cache_flush.c ../src/libselinux.a
 test: test-matchpathcon-realpath
 test-matchpathcon-realpath: test_matchpathcon_realpath.c ../src/libselinux.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(PCRE_LDLIBS) -ldl -pthread
+
+MOUNTS_WRAPS = getfilecon_raw lgetfilecon_raw is_selinux_enabled fopen fopen64
+test: test-restorecon-mounts
+test-restorecon-mounts: test_restorecon_mounts.c ../src/libselinux.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(addprefix -Wl$(COMMA)--wrap=,$(MOUNTS_WRAPS)) $(PCRE_LDLIBS) -ldl -pthread
 
 test: test-matchpathcon-verify
 test-matchpathcon-verify: test_matchpathcon_verify.c ../utils/matchpathcon.c ../src/libselinux.a
