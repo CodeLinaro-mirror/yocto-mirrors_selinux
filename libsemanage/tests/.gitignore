@@ -21,4 +21,5 @@ test-genhomedircon-default-root
 /test-setfiles-link
 /test-refresh-cil-checksum
 /test-genhomedircon-group
+/test-install-file-ext
 /test-hll-filter
