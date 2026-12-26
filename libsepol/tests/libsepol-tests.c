@@ -94,6 +94,7 @@
 #include "test-cil-cond-typerule.h"
 #include "test-cil-copy-stmts.h"
 #include "test-cil-target.h"
+#include "test-bounds-cond.h"
 
 #include <CUnit/Basic.h>
 #include <CUnit/Console.h>
@@ -212,6 +213,7 @@ static bool do_tests(int interactive, int verbose)
 	DECLARE_SUITE(cil_cond_typerule);
 	DECLARE_SUITE(cil_copy_stmts);
 	DECLARE_SUITE(cil_target);
+	DECLARE_SUITE(bounds_cond);
 
 	if (verbose)
 		CU_basic_set_mode(CU_BRM_VERBOSE);
