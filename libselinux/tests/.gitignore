@@ -75,4 +75,5 @@ test-restorecon-digest
 /test-setrans-cache
 /test-query-user-context
 /test-manual-context
+/test-audit2why-reason-buf
 /test-restorecon-syslog

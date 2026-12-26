@@ -92,6 +92,7 @@ test: test-restorecon-digest test-restorecon-errors test-restorecon-errno test-r
 	./test-restorecon-syslog
 	./test-query-user-context
 	./test-manual-context
+	./test-audit2why-reason-buf
 	./test-class-cache-flush
 	./test-avc-open-setenforce
 	./test-context-check-failure
@@ -175,6 +176,7 @@ clean:
 	rm -f test-restorecon-syslog
 	rm -f test-query-user-context
 	rm -f test-manual-context
+	rm -f test-audit2why-reason-buf
 	rm -f test-class-cache-flush
 
 test-restorecon-exclude: test_restorecon_exclude.c ../src/libselinux.a
@@ -439,6 +441,10 @@ test-query-user-context: test_query_user_context.c ../src/libselinux.a
 test: test-manual-context
 test-manual-context: test_manual_context.c ../src/libselinux.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ -Wl,--wrap=is_selinux_mls_enabled,--wrap=security_check_context $(PCRE_LDLIBS) -ldl -pthread
+
+test: test-audit2why-reason-buf
+test-audit2why-reason-buf: test_audit2why_reason_buf.c python-stub/Python.h ../src/audit2why.c ../src/libselinux.a ../../libsepol/src/libsepol.a
+	$(CC) -Ipython-stub $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< ../src/libselinux.a ../../libsepol/src/libsepol.a -Wl,--wrap=sepol_compute_av_reason_buffer,--wrap=free $(PCRE_LDLIBS) -ldl -pthread
 
 SYSLOG_WRAPS = $(ERROR_WRAPS) syslog __syslog_chk __vsyslog_chk __syslogieee128 __syslog_chkieee128 __vsyslog_chkieee128
 test: test-restorecon-syslog
