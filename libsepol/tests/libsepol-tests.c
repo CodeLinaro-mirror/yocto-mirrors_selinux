@@ -103,6 +103,7 @@
 #include "test-cil-write-ast-unsigned.h"
 #include "test-cil-policy-conf-xen.h"
 #include "test-get-user-sids.h"
+#include "test-cil-policy-conf-ib.h"
 
 #include <CUnit/Basic.h>
 #include <CUnit/Console.h>
@@ -230,6 +231,7 @@ static bool do_tests(int interactive, int verbose)
 	DECLARE_SUITE(cil_write_ast_unsigned);
 	DECLARE_SUITE(cil_policy_conf_xen);
 	DECLARE_SUITE(get_user_sids);
+	DECLARE_SUITE(cil_policy_conf_ib);
 
 	if (verbose)
 		CU_basic_set_mode(CU_BRM_VERBOSE);
