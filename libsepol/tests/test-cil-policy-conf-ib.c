@@ -118,6 +118,50 @@ static void test_cil_policy_conf_ibpkeycon_range(void)
 	policydb_destroy(&p);
 }
 
+/* InfiniBand statements next to those that checkpolicy reads before them */
+static void test_cil_policy_conf_ib_order(void)
+{
+	policydb_t p;
+	const ocontext_t *c;
+
+	roundtrip(
+		&p,
+		"(portcon tcp 22 ctx)\n"
+		"(netifcon eth0 ctx ctx)\n"
+		"(nodecon (127.0.0.1) (255.255.255.255) ctx)\n"
+		"(nodecon (::1) (ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff) ctx)\n"
+		"(ibpkeycon fe80:: (16 31) ctx)\n"
+		"(ibendportcon mlx5_0 1 ctx)\n");
+	c = only(&p, OCON_PORT);
+	CU_ASSERT_EQUAL(c->u.port.low_port, 22);
+	c = only(&p, OCON_NETIF);
+	CU_ASSERT_STRING_EQUAL(c->u.name, "eth0");
+	only(&p, OCON_NODE);
+	only(&p, OCON_NODE6);
+	c = only(&p, OCON_IBPKEY);
+	CU_ASSERT_EQUAL(c->u.ibpkey.low_pkey, 16);
+	CU_ASSERT_EQUAL(c->u.ibpkey.high_pkey, 31);
+	c = only(&p, OCON_IBENDPORT);
+	CU_ASSERT_STRING_EQUAL(c->u.ibendport.dev_name, "mlx5_0");
+	CU_ASSERT_EQUAL(c->u.ibendport.port, 1);
+	policydb_destroy(&p);
+}
+
+/* An end port alone is read after the node contexts as well */
+static void test_cil_policy_conf_ibendportcon(void)
+{
+	policydb_t p;
+	const ocontext_t *c;
+
+	roundtrip(&p, "(nodecon (127.0.0.1) (255.255.255.255) ctx)\n"
+		      "(ibendportcon mlx5_0 2 ctx)\n");
+	only(&p, OCON_NODE);
+	c = only(&p, OCON_IBENDPORT);
+	CU_ASSERT_STRING_EQUAL(c->u.ibendport.dev_name, "mlx5_0");
+	CU_ASSERT_EQUAL(c->u.ibendport.port, 2);
+	policydb_destroy(&p);
+}
+
 int cil_policy_conf_ib_add_tests(CU_pSuite suite)
 {
 	if (NULL == CU_add_test(suite, "cil_policy_conf_ibpkeycon",
@@ -126,6 +170,14 @@ int cil_policy_conf_ib_add_tests(CU_pSuite suite)
 	}
 	if (NULL == CU_add_test(suite, "cil_policy_conf_ibpkeycon_range",
 				test_cil_policy_conf_ibpkeycon_range)) {
+		return CU_get_error();
+	}
+	if (NULL == CU_add_test(suite, "cil_policy_conf_ib_order",
+				test_cil_policy_conf_ib_order)) {
+		return CU_get_error();
+	}
+	if (NULL == CU_add_test(suite, "cil_policy_conf_ibendportcon",
+				test_cil_policy_conf_ibendportcon)) {
 		return CU_get_error();
 	}
 
