@@ -47,6 +47,7 @@ test: seunshare
 	@$(PYTHON) test_sandbox.py -v
 	@$(PYTHON) tests/test_seunshare_sockets.py -v
 	@$(PYTHON) tests/test_o_path.py -v
+	@$(PYTHON) tests/test_default_type.py -v
 	@$(PYTHON) tests/test_savefile.py -v
 	sh ./tests/test_seunshare_var_tmp.sh
 
