@@ -453,8 +453,6 @@ def copyfile(file, pathfd, srcdir, dest):
     if file.startswith(srcdir + "/"):
         if pathfd is None:
             raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), file)
-        # open_nofollow() accepts no symbolic link in the path of the copy
-        dest = os.path.realpath(dest)
         dname = os.path.dirname(file)
         bname = os.path.basename(file)
         subdirs = [name for name in dname[len(srcdir):].split("/") if name]
@@ -541,7 +539,10 @@ def copyfile(file, pathfd, srcdir, dest):
                 finally:
                     os.close(fd)
 
-        dirfd = os.open(dest, os.O_RDONLY | os.O_DIRECTORY)
+        # dest itself is no exception: a program of a sandbox that has a
+        # directory above it can have made it, or a name on the way to it,
+        # a symbolic link to any directory of the user.
+        dirfd = open_nofollow(dest, os.O_RDONLY | os.O_DIRECTORY)
         srcfd = os.open(srcdir, O_PATH | os.O_DIRECTORY)
         try:
             source = srcdir
@@ -603,15 +604,34 @@ def copyfile(file, pathfd, srcdir, dest):
 
 
 def create_file(path):
+    # in the directory that is named, and not where a symbolic link in its
+    # place or on the way to it leads
+    dirfd = open_nofollow(os.path.dirname(path), O_PATH | os.O_DIRECTORY)
     try:
-        os.unlink(path)
-    except FileNotFoundError:
-        pass
-    return open(path, "x")
+        path = "/proc/self/fd/%d/%s" % (dirfd, os.path.basename(path))
+        try:
+            os.unlink(path)
+        except FileNotFoundError:
+            pass
+        return open(path, "x")
+    finally:
+        os.close(dirfd)
+
+
+def chcon(path, context):
+    """Label the directory path and everything below it. selinux.chcon()
+    does not follow a symbolic link below the directory, but does follow
+    one that it is given: it is given the directory that was opened without
+    following any."""
+    fd = open_nofollow(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        selinux.chcon("/proc/self/fd/%d/." % fd, context, recursive=True)
+    finally:
+        os.close(fd)
 
 
 def open_nofollow(path, flags):
-    names = [name for name in path.split("/") if name]
+    names = [name for name in path.split("/") if name] or [os.curdir]
     dirfd = os.open("/", O_PATH | os.O_DIRECTORY)
     try:
         for name in names[:-1]:
@@ -808,7 +828,21 @@ class Sandbox:
     def __validdir(self, option, opt, value, parser):
         if not os.path.isdir(value):
             raise IOError("Directory " + value + " not found")
-        setattr(parser.values, option.dest, value)
+        # The programs of a sandbox that was given a directory above this
+        # one, as with -T below -H, can have made any name of the path a
+        # symbolic link to a directory of the user, which would be copied
+        # to and relabeled. seunshare refuses such a path as well, but only
+        # after that. The path is looked at as it was given: what ".."
+        # comes after counts too.
+        try:
+            os.close(open_nofollow(os.path.join(os.getcwd(), value),
+                                   O_PATH | os.O_DIRECTORY))
+        except OSError as e:
+            if e.errno not in (errno.ENOTDIR, errno.ELOOP):
+                raise
+            raise IOError("Directory " + value + " must not be reached through a symbolic link")
+        # the same name for every later use, and for seunshare
+        setattr(parser.values, option.dest, os.path.abspath(value))
         self.__mount = True
 
     def __include(self, option, opt, value, parser):
@@ -1115,7 +1149,9 @@ sandbox [-h] [-l level ] [-[X|M] [-H homedir] [-T tempdir]] [-I includefile ] [-
         if not self.__topdir:
             selinux.setfscreatecon(None)
             try:
-                self.__topdir = mkdtemp(dir="/tmp", prefix=".sandbox_")
+                # resolved, as /tmp may be a symbolic link: the copies are
+                # made without following any
+                self.__topdir = os.path.realpath(mkdtemp(dir="/tmp", prefix=".sandbox_"))
             finally:
                 selinux.setfscreatecon(self.__filecon)
         path = os.path.join(self.__topdir, name)
@@ -1138,9 +1174,9 @@ sandbox [-h] [-l level ] [-[X|M] [-H homedir] [-T tempdir]] [-I includefile ] [-
         else:
             self.__runuserdir = self.__mkdtemp("runuser")
         self.__copyfiles()
-        selinux.chcon(self.__homedir, self.__filecon, recursive=True)
-        selinux.chcon(self.__tmpdir, self.__filecon, recursive=True)
-        selinux.chcon(self.__runuserdir, self.__filecon, recursive=True)
+        chcon(self.__homedir, self.__filecon)
+        chcon(self.__tmpdir, self.__filecon)
+        chcon(self.__runuserdir, self.__filecon)
         selinux.setfscreatecon(None)
 
     def __execute(self):
